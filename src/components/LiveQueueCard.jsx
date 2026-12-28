@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { api } from "@/lib/api";
-
+import StatusBadge from "./StatusBadge";
+import { ui } from "@/lib/ui";
 export default function LiveQueueCard({ appointment, doctorName, onChange }) {
   const { id, doctorId, appointmentDate: date, slotTime, serialNo, status } = appointment;
   const [queue, setQueue] = useState(null);
@@ -31,18 +32,29 @@ export default function LiveQueueCard({ appointment, doctorName, onChange }) {
     onChange();
   };
 
-  return (
-    <article className="rounded-xl border p-5">
-      <p className="font-semibold">{doctorName}</p>
-      <p className="text-sm opacity-70">{date} at {slotTime.slice(0, 5)} · {status}</p>
-      <div className="mt-3 grid grid-cols-3 text-center">
-        <p><b className="block text-2xl">{serialNo}</b>Your serial</p>
-        <p><b className="block text-2xl">{queue?.currentSerial ?? "-"}</b>Now serving</p>
-        <p><b className="block text-2xl">{queue?.ahead ?? "-"}</b>Ahead of you</p>
+ return (
+  <article className={ui.card}>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="font-semibold">{doctorName}</p>
+        <p className="text-sm opacity-60">{date} at {slotTime.slice(0, 5)}</p>
       </div>
-      {status === "BOOKED" && (
-        <button onClick={cancel} className="mt-3 text-sm text-red-500">Cancel booking</button>
-      )}
-    </article>
-  );
+      <StatusBadge status={status} />
+    </div>
+
+    <div className="my-5 text-center">
+      <p className="text-xs uppercase tracking-widest opacity-50">Your serial</p>
+      <p className="text-6xl font-bold text-teal-500">{serialNo}</p>
+    </div>
+
+    <div className="grid grid-cols-2 gap-3 text-center text-sm">
+      <p className="rounded-xl bg-teal-500/10 p-3"><b className="block text-2xl">{queue?.currentSerial ?? "-"}</b>Now serving</p>
+      <p className="rounded-xl bg-teal-500/10 p-3"><b className="block text-2xl">{queue?.ahead ?? "-"}</b>Ahead of you</p>
+    </div>
+
+    {status === "BOOKED" && (
+      <button onClick={cancel} className="mt-4 text-sm text-red-500 hover:underline">Cancel booking</button>
+    )}
+  </article>
+);
 }
